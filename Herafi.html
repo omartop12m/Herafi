@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق الحرفي | Craftsman App</title>
+    <!-- Importing Tailwind CSS for modern and responsive design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Extending Tailwind CSS to support dark mode via a class
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <!-- Importing 'Inter' font for better typography -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap">
+    <!-- Importing Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Base styles for the body, transitioning colors for dark mode */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F9FAFB; /* Very light background for light theme */
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        /* Dark theme styles */
+        .dark body {
+            background-color: #1a202c; /* Dark background for dark theme */
+            color: #e2e8f0;
+        }
+        /* Transition effects for cards and buttons */
+        .btn-call, .btn-chat {
+            transition: all 0.3s ease;
+        }
+        .btn-call:hover {
+            box-shadow: 0 8px 20px rgba(74, 222, 128, 0.4);
+            transform: translateY(-2px);
+        }
+        .btn-chat:hover {
+            box-shadow: 0 8px 20px rgba(249, 115, 22, 0.4);
+            transform: translateY(-2px);
+        }
+        .card {
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        /* Card styles for dark mode */
+        .dark .card {
+            background-color: #2d3748;
+            color: #e2e8f0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+        }
+        /* Custom star icon colors */
+        .star-icon {
+            color: #FBBF24; /* Golden yellow for stars */
+        }
+        /* Hiding scrollbar in chat history while keeping functionality */
+        #chat-history::-webkit-scrollbar, #requests-list::-webkit-scrollbar {
+            display: none;
+        }
+        #chat-history, #requests-list {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Additional classes for modal show/hide */
+        .modal {
+            display: none;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(-100px);
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        }
+        .notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center min-h-screen p-4 dark:bg-gray-900 dark:text-gray-200" dir="rtl">
+    <!-- Main container with rounded, professional design -->
+    <div class="bg-white dark:bg-gray-800 p-6 md:p-10 rounded-3xl shadow-2xl w-full max-w-4xl mt-8 mb-8">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-10 pb-4 border-b-2 border-gray-100 dark:border-gray-700">
+            <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white" data-lang-key="appTitle">تطبيق الحرفي</h1>
+            <div class="flex items-center">
+                <!-- Dark Mode Toggle Button -->
+                <button id="theme-toggle-btn" class="bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-white font-semibold py-2 px-3 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg ml-4">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <!-- Language Toggle Button -->
+                <button id="lang-toggle-btn" class="bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-white font-semibold py-2 px-4 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg ml-2">
+                    EN
+                </button>
+                <!-- Navigation buttons for pages -->
+                <nav id="auth-nav">
+                    <button id="show-login-btn" class="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-5 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg ml-2" data-lang-key="loginBtn">
+                        تسجيل الدخول
+                    </button>
+                    <button id="show-signup-btn" class="bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-white font-semibold py-2 px-5 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg" data-lang-key="signupBtn">
+                        إنشاء حساب
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Login Section -->
+        <section id="login-page" class="page-section">
+            <h2 class="text-3xl font-bold text-gray-800 dark:text-gray-100 text-center mb-6" data-lang-key="loginTitle">تسجيل الدخول</h2>
+            <form class="space-y-6 max-w-sm mx-auto">
+                <div>
+                    <label for="login-email" class="block text-gray-700 dark:text-gray-300 font-medium mb-1" data-lang-key="emailLabel">البريد الإلكتروني</label>
+                    <input type="email" id="login-email" placeholder="example@email.com" value="craftsman@example.com" class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 transition-all duration-300">
+                </div>
+                <div>
+                    <label for="login-password" class="block text-gray-700 dark:text-gray-300 font-medium mb-1" data-lang-key="passwordLabel">كلمة المرور</label>
+                    <input type="password" id="login-password" placeholder="••••••••" value="password123" class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 transition-all duration-300">
+                </div>
+                <button type="button" id="login-form-btn" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl shadow-lg transition-all duration-300 transform hover:scale-105" data-lang-key="loginFormBtn">
+                    تسجيل الدخول
+                </button>
+                <p class="text-center text-gray-500 dark:text-gray-400 text-sm">
+                    <span data-lang-key="noAccountText">ليس لديك حساب؟</span>
+                    <a href="#" id="link-to-signup" class="text-orange-500 hover:underline font-semibold" data-lang-key="createAccountLink">إنشاء حساب</a>
+                </p>
+            </form>
+        </section>
+
+        <!-- Account type selection section -->
+        <section id="signup-type-page" class="page-section hidden">
+            <h2 class="text-3xl font-bold text-gray-800 dark:text-gray-100 text-center mb-6" data-lang-key="signupTypeTitle">إنشاء حساب جديد</h2>
+            <p class="text-center text-gray-600 dark:text-gray-300 mb-8 text-lg" data-lang-key="signupTypeDesc">اختر نوع الحساب الذي تريد إنشاءه:</p>
+            <div class="flex flex-col sm:flex-row justify-center gap-6 max-w-md mx-auto">
+                <button id="signup-as-client-btn" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 px-6 rounded-xl shadow-lg transition-all duration-300 transform hover:scale-105" data-lang-key="clientBtn">
+                    عميل
+                </button>
+                <button id="signup-as-craftsman-btn" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 px-6 rounded-xl shadow-lg transition-all duration-300 transform hover:scale-105" data-lang-key="craftsmanBtn">
+                    حرفي
+                </button>
+            </div>
+            <p class="text-center text-gray-500 dark:text-gray-400 text-sm mt-8">
+                <a href="#" id="link-to-login-from-signup-type" class="text-orange-500 hover:underline font-semibold" data-lang-key="loginLink">لديك حساب بالفعل؟ تسجيل الدخول</a>
+            </p>
+        </section>
+
+        <!-- Client signup section -->
+        <section id="client-signup-page" class="page-section hidden">
+            <h2 class="text-3xl font-bold text-gray-800 dark:text-gray-100 text-center mb-6" data-lang-key="clientSignupTitle">إنشاء حساب عميل</h2>
+            <form class="space-y-6 max-w-md mx-auto">
+                <div>
+                    <label for="client-name" class="block text-gray-700 dark:text-gray-300 font-medium mb-1" data-lang-key="fullNameLabel">الاسم رباعي</label>
+                    <input type="text" id="client-name" placeholder="الاسم رباعي" class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 transition-all duration-300">
+                </div>
+                <div>
+                    <label for="client-phone" class="block text-gray-700 dark:text-gray-300 font-medium mb-1" data-lang-key="phoneLabel">رقم الهاتف</label>
+                    <input type="tel" id="client-phone" placeholder="01xxxxxxxxx" class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 transition-all duration-300">
+                </div>
+                <div>
+                    <label for="client-email" class="block text-gray-700 dark:text-gray-300 font-medium mb-1" data-lang-key="emailLabel">حساب Gmail</label>
+                    <input type="email" id="client-email" placeholder="example@gmail.com" class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 transition-all duration-300">
+                </div>
+                <div>
+                    <label for="client-photo" class="block text-gray-700 dark:text-gray-300 font-medium mb-1" data-lang-key="photoLabel">صورة شخصية</label>
+                    <input type="file" id="client-photo" accept="image/*" class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 transition-all duration-300">
+                </div>
+                <button type="button" id="client-signup-form-btn" class="btn-primary w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl shadow-lg" data-lang-key="createAccountBtn">
+                    إنشاء حساب
+                </button>
+            </form>
+            <p class="text-center text-gray-500 dark:text-gray-400 text-sm mt-8">
+                <a href="#" id="back-to-signup-type" class="text-orange-500 hover:underline font-semibold" data-lang-key="backLink">العودة</a>
+            </p>
+        </section>
+
+        <!-- Craftsman signup section (updated) -->
+        <section id="craftsman-signup-page" class="page-section hidden">
+            <h2 class="text-3xl font-bold text-gray-800 dark:text-gray-100 text-center mb-6" data-lang-key="craftsmanSignupTitle">إنشاء حساب حرفي</h2>
+            <form class="space-y-6 max-w-md mx-auto">
+                <div>
+                    <label for="craftsman-name" class="block text-gray-700 dark:text-gray-300 font-medium mb-1" data-lang-key="fullNameLabel">الاسم رباعي</label>
+                    <input type="text" id="craftsman-name" placeholder="الاسم رباعي" class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 transition-all duration-300">
+                </div>
+                <div>
+                    <label for="craftsman-phone" class="block text-gray-700 dark:text-gray-300 font-medium mb-1" data-lang-key="phoneLabel">رقم الهاتف</label>
+                    <input type="tel" id="craftsman-phone" placeholder="01xxxxxxxxx" class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 transition-all duration-300">
+                </div>
+                <div>
+                    <label for="craftsman-email" class="block text-gray-700 dark:text-gray-300 font-medium mb-1" data-lang-key="emailLabel">حساب Gmail</label>
+                    <input type="email" id="craftsman-email" placeholder="example@gmail.com" class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 transition-all duration-300">
+                </div>
+                <div>
+                    <label for="craftsman-photo" class="block text-gray-700 dark:text-gray-300 font-medium mb-1" data-lang-key="photoLabel">صورة شخصية</label>
+                    <input type="file" id="craftsman-photo" accept="image/*" class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 transition-all duration-300">
+                </div>
+                <div>
+                    <label for="craftsman-id-front" class="block text-gray-700 dark:text-gray-300 font-medium mb-1" data-lang-key="idFrontLabel">صورة البطاقة (الوجه الأمامي)</label>
+                    <input type="file" id="craftsman-id-front" accept="image/*" class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 transition-all duration-300">
+                </div>
+                <div>
+                    <label for="craftsman-id-back" class="block text-gray-700 dark:text-gray-300 font-medium mb-1" data-lang-key="idBackLabel">صورة البطاقة (الوجه الخلفي)</label>
+                    <input type="file" id="craftsman-id-back" accept="image/*" class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 transition-all duration-300">
+                </div>
+                <div>
+                    <label class="block text-gray-700 dark:text-gray-300 font-medium mb-1" data-lang-key="craftsLabel">الحرفة المتخصص فيها</label>
+                    <div class="bg-white dark:bg-gray-700 p-4 rounded-lg border border-gray-300 dark:border-gray-600 space-y-2">
+                        <!-- Extended list of crafts -->
+                        <div class="flex items-center">
+                            <input type="radio" id="craft-plumber" name="crafts" value="plumber" class="h-4 w-4 text-orange-500 focus:ring-orange-500 border-gray-300 rounded">
+                            <label for="craft-plumber" class="mr-2 text-gray-700 dark:text-gray-300" data-lang-key="plumber">سباك</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" id="craft-carpenter" name="crafts" value="carpenter" class="h-4 w-4 text-orange-500 focus:ring-orange-500 border-gray-300 rounded">
+                            <label for="craft-carpenter" class="mr-2 text-gray-700 dark:text-gray-300" data-lang-key="carpenter">نجار</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" id="craft-electrician" name="crafts" value="electrician" class="h-4 w-4 text-orange-500 focus:ring-orange-500 border-gray-300 rounded">
+                            <label for="craft-electrician" class="mr-2 text-gray-700 dark:text-gray-300" data-lang-key="electrician">كهربائي</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" id="craft-mechanic" name="crafts" value="mechanic" class="h-4 w-4 text-orange-500 focus:ring-orange-500 border-gray-300 rounded">
+                            <label for="craft-mechanic" class="mr-2 text-gray-700 dark:text-gray-300" data-lang-key="mechanic">ميكانيكي</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" id="craft-painter" name="crafts" value="painter" class="h-4 w-4 text-orange-500 focus:ring-orange-500 border-gray-300 rounded">
+                            <label for="craft-painter" class="mr-2 text-gray-700 dark:text-gray-300" data-lang-key="painter">دهانات</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" id="craft-tiler" name="crafts" value="tiler" class="h-4 w-4 text-orange-500 focus:ring-orange-500 border-gray-300 rounded">
+                            <label for="craft-tiler" class="mr-2 text-gray-700 dark:text-gray-300" data-lang-key="tiler">تركيب سيراميك</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" id="craft-welder" name="crafts" value="welder" class="h-4 w-4 text-orange-500 focus:ring-orange-500 border-gray-300 rounded">
+                            <label for="craft-welder" class="mr-2 text-gray-700 dark:text-gray-300" data-lang-key="welder">لحام</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" id="craft-carpenter-aluminum" name="crafts" value="carpenter-aluminum" class="h-4 w-4 text-orange-500 focus:ring-orange-500 border-gray-300 rounded">
+                            <label for="craft-carpenter-aluminum" class="mr-2 text-gray-700 dark:text-gray-300" data-lang-key="carpenter-aluminum">نجار ألومنيوم</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" id="craft-glazier" name="crafts" value="glazier" class="h-4 w-4 text-orange-500 focus:ring-orange-500 border-gray-300 rounded">
+                            <label for="craft-glazier" class="mr-2 text-gray-700 dark:text-gray-300" data-lang-key="glazier">زجاجي</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" id="craft-other" name="crafts" value="other" class="h-4 w-4 text-orange-500 focus:ring-orange-500 border-gray-300 rounded">
+                            <label for="craft-other" class="mr-2 text-gray-700 dark:text-gray-300" data-lang-key="other">أخرى</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fields for "Other" craft, initially hidden -->
+                <div id="other-craft-fields" class="space-y-6 hidden">
+                    <div>
+                        <label for="custom-craft-name" class="block text-gray-700 dark:text-gray-300 font-medium mb-1" data-lang-key="customCraftNameLabel">اسم الحرفة</label>
+                        <input type="text" id="custom-craft-name" placeholder="مثال: فني تكييف" class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 transition-all duration-300">
+                    </div>
+                    <div>
+                        <label for="custom-craft-description" class="block text-gray-700 dark:text-gray-300 font-medium mb-1" data-lang-key="customCraftDescLabel">وصف الحرفة</label>
+                        <textarea id="custom-craft-description" rows="3" placeholder="وصف موجز للحرفة" class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 transition-all duration-300"></textarea>
+                    </div>
+                </div>
+                
+                <div>
+                    <label for="craftsman-work-images" class="block text-gray-700 dark:text-gray-300 font-medium mb-1" data-lang-key="workImagesLabel">صور أعمال سابقة</label>
+                    <input type="file" id="craftsman-work-images" accept="image/*" multiple class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 transition-all duration-300">
+                </div>
+                <button type="button" id="craftsman-signup-form-btn" class="btn-primary w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl shadow-lg" data-lang-key="createAccountBtn">
+                    إنشاء حساب
+                </button>
+            </form>
+            <p class="text-center text-gray-500 dark:text-gray-400 text-sm mt-8">
+                <a href="#" id="back-to-signup-type-from-craftsman" class="text-orange-500 hover:underline font-semibold" data-lang-key="backLink">العودة</a>
+            </p>
+        </section>
+
+        <!-- Home Page Section (Client View) -->
+        <section id="home-page" class="page-section hidden">
+            <!-- Top search bar -->
+            <div class="text-center mb-10">
+                <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white mb-4" data-lang-key="findCraftsmanTitle">ابحث عن حرفي</h1>
+                <p class="text-lg md:text-xl text-gray-600 dark:text-gray-300 mb-6 max-w-2xl mx-auto" data-lang-key="findCraftsmanDesc">
+                    اعثر على أفضل المتخصصين في منطقتك بكل سهولة.
+                </p>
+                <input type="text" id="search-input" placeholder="ابحث عن سباك، نجار، كهربائي..." class="w-full md:w-3/4 p-4 text-lg border-2 border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-full focus:outline-none focus:border-orange-500 transition-all duration-300 shadow-sm">
+            </div>
+
+            <!-- Permission buttons -->
+            <div class="mb-10 flex flex-col md:flex-row items-center justify-center gap-4">
+                <button id="get-location-btn" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-full transition-all duration-300 transform hover:scale-105 shadow-md" data-lang-key="getLocationBtn">
+                    <i class="fas fa-map-marker-alt ml-2"></i>اعرض الأقرب إلي
+                </button>
+                <button id="camera-permission-btn" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-full transition-all duration-300 transform hover:scale-105 shadow-md" data-lang-key="cameraPermissionBtn">
+                    <i class="fas fa-camera ml-2"></i>إذن الكاميرا
+                </button>
+                <button id="mic-permission-btn" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-full transition-all duration-300 transform hover:scale-105 shadow-md" data-lang-key="micPermissionBtn">
+                    <i class="fas fa-microphone-alt ml-2"></i>إذن الميكروفون
+                </button>
+            </div>
+
+            <!-- Craftsmen display section -->
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-6 text-center" data-lang-key="topRatedTitle">أعلى الحرفيين تقييماً</h2>
+                <div id="craftsmen-list" class="grid gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+                    <!-- Craftsmen cards will be rendered here -->
+                </div>
+                <p id="no-results-message" class="text-center text-xl text-gray-500 dark:text-gray-400 hidden mt-8" data-lang-key="noResultsMessage">
+                    لم يتم العثور على نتائج.
+                </p>
+            </div>
+        </section>
+
+        <!-- Craftsman Dashboard Page (New) -->
+        <section id="craftsman-dashboard-page" class="page-section hidden">
+            <h2 class="text-3xl font-bold text-gray-800 dark:text-gray-100 text-center mb-6" data-lang-key="dashboardTitle">لوحة تحكم الحرفي</h2>
+            <p class="text-center text-gray-600 dark:text-gray-300 mb-8" data-lang-key="dashboardDesc">الطلبات الجديدة في انتظار موافقتك.</p>
+            <div id="requests-list" class="space-y-4 max-h-96 overflow-y-auto">
+                <!-- Incoming requests will be rendered here -->
+            </div>
+        </section>
+
+        <!-- Client Requests Page (New) -->
+        <section id="client-requests-page" class="page-section hidden">
+            <h2 class="text-3xl font-bold text-gray-800 dark:text-gray-100 text-center mb-6" data-lang-key="myRequestsTitle">طلباتي</h2>
+            <p class="text-center text-gray-600 dark:text-gray-300 mb-8" data-lang-key="myRequestsDesc">تتبع حالة طلبات الخدمة الخاصة بك.</p>
+            <div id="my-requests-list" class="space-y-4 max-h-96 overflow-y-auto">
+                <!-- Client requests will be rendered here -->
+            </div>
+        </section>
+    </div>
+    
+    <!-- Send Request Modal (Client side) -->
+    <div id="send-request-modal" class="modal fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-md p-6">
+            <div class="flex justify-between items-center pb-4 border-b border-gray-200 dark:border-gray-700">
+                <h3 id="request-modal-title" class="text-xl font-bold text-gray-800 dark:text-gray-100" data-lang-key="sendRequestTitle">إرسال طلب خدمة</h3>
+                <button id="close-request-modal-btn" class="text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-100 transition-colors duration-200">
+                    <i class="fas fa-times fa-lg"></i>
+                </button>
+            </div>
+            <form class="space-y-4 mt-4">
+                <div>
+                    <label for="request-name" class="block text-gray-700 dark:text-gray-300 font-medium mb-1" data-lang-key="clientNameLabel">اسمك</label>
+                    <input type="text" id="request-name" class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+                </div>
+                <div>
+                    <label for="request-service" class="block text-gray-700 dark:text-gray-300 font-medium mb-1" data-lang-key="requestedServiceLabel">الخدمة المطلوبة</label>
+                    <input type="text" id="request-service" class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+                </div>
+                <div>
+                    <label for="request-description" class="block text-gray-700 dark:text-gray-300 font-medium mb-1" data-lang-key="requestDescriptionLabel">وصف الطلب</label>
+                    <textarea id="request-description" rows="4" class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"></textarea>
+                </div>
+                <button type="button" id="submit-request-btn" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl shadow-lg transition-all duration-300 transform hover:scale-105" data-lang-key="sendRequestBtn">
+                    إرسال الطلب
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Request Details Modal (Craftsman side) -->
+    <div id="request-details-modal" class="modal fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-md p-6">
+            <div class="flex justify-between items-center pb-4 border-b border-gray-200 dark:border-gray-700">
+                <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100" data-lang-key="requestDetailsTitle">تفاصيل الطلب</h3>
+                <button id="close-request-details-btn" class="text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-100 transition-colors duration-200">
+                    <i class="fas fa-times fa-lg"></i>
+                </button>
+            </div>
+            <div id="request-details-content" class="mt-4 space-y-4 text-gray-700 dark:text-gray-300">
+                <!-- Request details will be dynamically injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Modal (New) -->
+    <div id="chat-modal" class="modal fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-md p-6 flex flex-col h-full md:h-auto">
+            <div class="flex justify-between items-center pb-4 border-b border-gray-200 dark:border-gray-700">
+                <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100" data-lang-key="chatTitle">الدردشة مع <span id="chat-partner-name"></span></h3>
+                <button id="close-chat-modal-btn" class="text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-100 transition-colors duration-200">
+                    <i class="fas fa-times fa-lg"></i>
+                </button>
+            </div>
+            <div id="chat-history" class="flex-grow overflow-y-auto mt-4 mb-4 space-y-4 p-2">
+                <!-- Chat messages will be dynamically injected here -->
+            </div>
+            <div class="mt-auto">
+                <div class="flex items-center space-x-2 space-x-reverse">
+                    <input type="text" id="chat-input" class="flex-grow p-3 rounded-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white" placeholder="اكتب رسالتك..." data-lang-key="writeMessagePlaceholder">
+                    <button id="send-message-btn" class="bg-orange-500 hover:bg-orange-600 text-white rounded-full p-3 transition-colors duration-200">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Map Modal (New) -->
+    <div id="map-modal" class="modal fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-md p-6">
+            <div class="flex justify-between items-center pb-4 border-b border-gray-200 dark:border-gray-700">
+                <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100" data-lang-key="trackCraftsmanTitle">تتبع الحرفي</h3>
+                <button id="close-map-modal-btn" class="text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-100 transition-colors duration-200">
+                    <i class="fas fa-times fa-lg"></i>
+                </button>
+            </div>
+            <div class="mt-4 relative">
+                <img src="https://placehold.co/600x400/94A3B8/ffffff?text=Map+Placeholder" alt="Map" class="w-full rounded-xl">
+                <div id="craftsman-marker" class="absolute w-8 h-8 rounded-full bg-red-500 border-2 border-white flex items-center justify-center shadow-lg transition-all duration-1000 ease-in-out" style="top: 20%; left: 80%;">
+                    <i class="fas fa-person text-white"></i>
+                </div>
+            </div>
+            <div class="text-center mt-4 text-gray-700 dark:text-gray-300" data-lang-key="craftsmanEnRoute">الحرفي في طريقه إليك.</div>
+        </div>
+    </div>
+
+    <!-- Payment Modal (New) -->
+    <div id="payment-modal" class="modal fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-md p-6">
+            <div class="flex justify-between items-center pb-4 border-b border-gray-200 dark:border-gray-700">
+                <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100" data-lang-key="paymentTitle">الدفع</h3>
+                <button id="close-payment-modal-btn" class="text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-100 transition-colors duration-200">
+                    <i class="fas fa-times fa-lg"></i>
+                </button>
+            </div>
+            <div class="mt-4 space-y-4">
+                <div class="text-lg font-semibold text-gray-700 dark:text-gray-300">
+                    <span data-lang-key="serviceCost">تكلفة الخدمة:</span> <span id="payment-amount" class="text-orange-500">150</span> <span data-lang-key="currency">ج.م</span>
+                </div>
+                <div class="text-sm text-gray-500 dark:text-gray-400" data-lang-key="paymentDesc">اختر طريقة الدفع المفضلة لديك.</div>
+                <div class="space-y-2">
+                    <button class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl shadow-md transition-all duration-300">
+                        <i class="fas fa-credit-card ml-2"></i><span data-lang-key="payWithCard">الدفع بالبطاقة الائتمانية</span>
+                    </button>
+                    <button class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl shadow-md transition-all duration-300">
+                        <i class="fas fa-wallet ml-2"></i><span data-lang-key="payWithWallet">الدفع بالمحفظة الإلكترونية</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rating Modal (New) -->
+    <div id="rating-modal" class="modal fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-md p-6 text-center">
+            <div class="flex justify-between items-center pb-4 border-b border-gray-200 dark:border-gray-700">
+                <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100" data-lang-key="rateCraftsmanTitle">تقييم الحرفي</h3>
+                <button id="close-rating-modal-btn" class="text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-100 transition-colors duration-200">
+                    <i class="fas fa-times fa-lg"></i>
+                </button>
+            </div>
+            <div class="mt-4">
+                <h4 class="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2" data-lang-key="ratePrompt">ما هو تقييمك للخدمة؟</h4>
+                <div id="rating-stars" class="flex justify-center text-3xl text-gray-300 dark:text-gray-600 space-x-1 space-x-reverse mb-4">
+                    <i class="far fa-star cursor-pointer" data-rating="5"></i>
+                    <i class="far fa-star cursor-pointer" data-rating="4"></i>
+                    <i class="far fa-star cursor-pointer" data-rating="3"></i>
+                    <i class="far fa-star cursor-pointer" data-rating="2"></i>
+                    <i class="far fa-star cursor-pointer" data-rating="1"></i>
+                </div>
+                <textarea id="review-comment" rows="4" class="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white" placeholder="اكتب مراجعتك هنا..." data-lang-key="reviewPlaceholder"></textarea>
+                <button id="submit-review-btn" class="w-full mt-4 bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl shadow-lg transition-all duration-300" data-lang-key="submitReviewBtn">
+                    إرسال التقييم
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Incoming Request Notification (New, Craftsman side) -->
+    <div id="new-request-notification" class="notification bg-green-500 text-white p-4 rounded-xl shadow-lg flex items-center gap-4">
+        <i class="fas fa-bell fa-2x"></i>
+        <div>
+            <h4 class="font-bold text-lg" data-lang-key="newRequestNotificationTitle">طلب جديد!</h4>
+            <p data-lang-key="newRequestNotificationBody">لقد وصلك طلب خدمة جديد.</p>
+        </div>
+    </div>
+
+    <script>
+        // --- Dummy data and state management ---
+        let loggedInUser = null; // Can be a client or a craftsman object
+        const clientUser = { id: 'client1', name: 'يوسف جمال', type: 'client', email: 'client@example.com' };
+        const craftsmanUser = { id: 'craftsman1', name: 'محمد علي', type: 'craftsman', email: 'craftsman@example.com' };
+
+        // Dummy data for craftsmen (extended)
+        const craftsmenData = [
+            { id: '1', name: 'محمد علي', craft: 'plumber', phone: '0123456789', description: 'متخصص في إصلاح جميع أنواع التسربات وتركيبات المياه، خبرة أكثر من 15 سنة.', imageUrl: 'https://placehold.co/200x200/F97316/ffffff?text=Plumber', rating: 4.8, reviews: [{ name: 'أحمد محمود', comment: 'عمل ممتاز، سريع ودقيق جداً.', rating: 5 }], workImages: ['https://placehold.co/300x200/F97316/ffffff?text=Work+1','https://placehold.co/300x200/F97316/ffffff?text=Work+2'] },
+            { id: '2', name: 'أحمد محمود', craft: 'carpenter', phone: '0109876543', description: 'خبرة في تصميم وتصنيع الأثاث الخشبي وتركيبه بدقة عالية.', imageUrl: 'https://placehold.co/200x200/F97316/ffffff?text=Carpenter', rating: 4.9, reviews: [{ name: 'فاطمة خالد', comment: 'أثاث رائع وتصميم مميز!', rating: 5 }], workImages: ['https://placehold.co/300x200/F97316/ffffff?text=Work+1','https://placehold.co/300x200/F97316/ffffff?text=Work+2'] },
+            { id: '3', name: 'خالد سعيد', craft: 'electrician', phone: '0112233445', description: 'صيانة وتمديدات كهربائية للمنازل والشركات بأمان تام.', imageUrl: 'https://placehold.co/200x200/F97316/ffffff?text=Electrician', rating: 4.2, reviews: [{ name: 'يوسف جمال', comment: 'حل المشكلة بسرعة، شكراً جزيلاً.', rating: 4 }], workImages: ['https://placehold.co/300x200/F97316/ffffff?text=Work+1'] },
+            { id: '4', name: 'محمود جابر', craft: 'mechanic', phone: '0101010101', description: 'صيانة وإصلاح السيارات بجميع أنواعها.', imageUrl: 'https://placehold.co/200x200/F97316/ffffff?text=Mechanic', rating: 5.0, reviews: [{ name: 'سارة إبراهيم', comment: 'أفضل ميكانيكي تعاملت معه، خدمة ممتازة.', rating: 5 }], workImages: [] },
+            { id: '5', name: 'صلاح السيد', craft: 'painter', phone: '0101010101', description: 'دهانات داخلية وخارجية بأحدث التقنيات وأفضل الخامات.', imageUrl: 'https://placehold.co/200x200/F97316/ffffff?text=Painter', rating: 4.7, reviews: [{ name: 'محمد علي', comment: 'النتيجة كانت أفضل مما توقعت.', rating: 5 }], workImages: ['https://placehold.co/300x200/F97316/ffffff?text=Work+1'] },
+            { id: '6', name: 'علي حسن', craft: 'welder', phone: '0101010101', description: 'متخصص في أعمال اللحام المختلفة للمعدات والمنشآت.', imageUrl: 'https://placehold.co/200x200/F97316/ffffff?text=Welder', rating: 4.5, reviews: [{ name: 'سمير فؤاد', comment: 'عمل احترافي وسريع.', rating: 5 }], workImages: ['https://placehold.co/300x200/F97316/ffffff?text=Welding+Work'] },
+            { id: '7', name: 'سالم الشريف', craft: 'glazier', phone: '0101010101', description: 'خبرة في تركيب جميع أنواع الزجاج والمرايا والواجهات الزجاجية.', imageUrl: 'https://placehold.co/200x200/F97316/ffffff?text=Glazier', rating: 4.6, reviews: [{ name: 'نورا سامي', comment: 'جودة عالية في التركيب.', rating: 4 }], workImages: ['https://placehold.co/300x200/F97316/ffffff?text=Glass+Work'] },
+            { id: '8', name: 'نور الدين', craft: 'other', custom_name: 'فني تكييف', custom_description: 'صيانة وتركيب جميع أنواع أجهزة التكييف المركزية والمنفصلة.', phone: '0101010101', imageUrl: 'https://placehold.co/200x200/F97316/ffffff?text=AC+Tech', rating: 4.9, reviews: [{ name: 'أحمد', comment: 'خدمة ممتازة، حل مشكلة التكييف في وقت قصير.', rating: 5 }], workImages: ['https://placehold.co/300x200/F97316/ffffff?text=AC+Work'] },
+        ];
+        
+        const incomingRequests = [];
+        const clientRequests = [];
+        let requestIdCounter = 0;
+        let requestNotificationInterval = null;
+
+        // --- Translation object (extended) ---
+        const translations = {
+            ar: {
+                appTitle: 'تطبيق الحرفي',
+                loginBtn: 'تسجيل الدخول',
+                signupBtn: 'إنشاء حساب',
+                logoutBtn: 'تسجيل الخروج',
+                loginTitle: 'تسجيل الدخول',
+                emailLabel: 'البريد الإلكتروني',
+                passwordLabel: 'كلمة المرور',
+                loginFormBtn: 'تسجيل الدخول',
+                noAccountText: 'ليس لديك حساب؟',
+                createAccountLink: 'إنشاء حساب',
+                signupTypeTitle: 'إنشاء حساب جديد',
+                signupTypeDesc: 'اختر نوع الحساب الذي تريد إنشاءه:',
+                clientBtn: 'عميل',
+                craftsmanBtn: 'حرفي',
+                alreadyHaveAccountText: 'لديك حساب بالفعل؟',
+                loginLink: 'تسجيل الدخول',
+                clientSignupTitle: 'إنشاء حساب عميل',
+                fullNameLabel: 'الاسم رباعي',
+                phoneLabel: 'رقم الهاتف',
+                photoLabel: 'صورة شخصية',
+                createAccountBtn: 'إنشاء حساب',
+                backLink: 'العودة',
+                craftsmanSignupTitle: 'إنشاء حساب حرفي',
+                idFrontLabel: 'صورة البطاقة (الوجه الأمامي)',
+                idBackLabel: 'صورة البطاقة (الوجه الخلفي)',
+                craftsLabel: 'الحرفة المتخصص فيها',
+                plumber: 'سباك',
+                carpenter: 'نجار',
+                electrician: 'كهربائي',
+                mechanic: 'ميكانيكي',
+                painter: 'دهانات',
+                tiler: 'تركيب سيراميك',
+                welder: 'لحام',
+                'carpenter-aluminum': 'نجار ألومنيوم',
+                glazier: 'زجاجي',
+                other: 'أخرى',
+                customCraftNameLabel: 'اسم الحرفة',
+                customCraftDescLabel: 'وصف الحرفة',
+                workImagesLabel: 'صور أعمال سابقة',
+                findCraftsmanTitle: 'ابحث عن حرفي',
+                findCraftsmanDesc: 'اعثر على أفضل المتخصصين في منطقتك بكل سهولة.',
+                searchPlaceholder: 'ابحث عن سباك، نجار، كهربائي...',
+                getLocationBtn: 'اعرض الأقرب إلي',
+                cameraPermissionBtn: 'إذن الكاميرا',
+                micPermissionBtn: 'إذن الميكروفون',
+                topRatedTitle: 'أعلى الحرفيين تقييماً',
+                noResultsMessage: 'لم يتم العثور على نتائج.',
+                callNowBtn: 'اتصل الآن',
+                sendRequestBtn: 'إرسال طلب خدمة',
+                workImagesTitle: 'أعمال سابقة:',
+                reviewsLabel: 'تقييم',
+                dashboardTitle: 'لوحة تحكم الحرفي',
+                dashboardDesc: 'الطلبات الجديدة في انتظار موافقتك.',
+                newRequestNotificationTitle: 'طلب جديد!',
+                newRequestNotificationBody: 'لقد وصلك طلب خدمة جديد.',
+                requestDetailsTitle: 'تفاصيل الطلب',
+                requestFrom: 'طلب من:',
+                requestedService: 'الخدمة المطلوبة:',
+                requestDescription: 'وصف الطلب:',
+                acceptBtn: 'قبول',
+                declineBtn: 'رفض',
+                requestSentSuccess: 'تم إرسال طلبك بنجاح!',
+                requestAccepted: 'تم قبول الطلب من قبل الحرفي.',
+                requestDeclined: 'تم رفض الطلب من قبل الحرفي.',
+                myRequestsTitle: 'طلباتي', // New
+                myRequestsDesc: 'تتبع حالة طلبات الخدمة الخاصة بك.', // New
+                requestStatusPending: 'قيد المراجعة', // New
+                requestStatusAccepted: 'مقبول', // New
+                requestStatusInProgress: 'قيد التنفيذ', // New
+                requestStatusCompleted: 'مكتمل', // New
+                chatBtn: 'دردشة', // New
+                chatTitle: 'الدردشة', // New
+                writeMessagePlaceholder: 'اكتب رسالتك...', // New
+                trackBtn: 'تتبع', // New
+                trackCraftsmanTitle: 'تتبع الحرفي', // New
+                craftsmanEnRoute: 'الحرفي في طريقه إليك.', // New
+                paymentBtn: 'الدفع الآن', // New
+                paymentTitle: 'الدفع', // New
+                serviceCost: 'تكلفة الخدمة:', // New
+                currency: 'ج.م', // New
+                paymentDesc: 'اختر طريقة الدفع المفضلة لديك.', // New
+                payWithCard: 'الدفع بالبطاقة الائتمانية', // New
+                payWithWallet: 'الدفع بالمحفظة الإلكترونية', // New
+                rateCraftsmanTitle: 'تقييم الحرفي', // New
+                ratePrompt: 'ما هو تقييمك للخدمة؟', // New
+                reviewPlaceholder: 'اكتب مراجعتك هنا...', // New
+                submitReviewBtn: 'إرسال التقييم', // New
+                startWorkBtn: 'بدء العمل', // New
+                completeWorkBtn: 'إنهاء العمل', // New
+                rateAndPayBtn: 'تقييم ودفع', // New
+            },
+            en: {
+                appTitle: 'Craftsman App',
+                loginBtn: 'Login',
+                signupBtn: 'Sign Up',
+                logoutBtn: 'Logout',
+                loginTitle: 'Login',
+                emailLabel: 'Email',
+                passwordLabel: 'Password',
+                loginFormBtn: 'Login',
+                noAccountText: 'Don\'t have an account?',
+                createAccountLink: 'Create an account',
+                signupTypeTitle: 'Create New Account',
+                signupTypeDesc: 'Choose the type of account you want to create:',
+                clientBtn: 'Client',
+                craftsmanBtn: 'Craftsman',
+                alreadyHaveAccountText: 'Already have an account?',
+                loginLink: 'Login',
+                clientSignupTitle: 'Create Client Account',
+                fullNameLabel: 'Full Name',
+                phoneLabel: 'Phone Number',
+                photoLabel: 'Personal Photo',
+                createAccountBtn: 'Create Account',
+                backLink: 'Back',
+                craftsmanSignupTitle: 'Create Craftsman Account',
+                idFrontLabel: 'ID Card Photo (Front)',
+                idBackLabel: 'ID Card Photo (Back)',
+                craftsLabel: 'Specialty Craft',
+                plumber: 'Plumber',
+                carpenter: 'Carpenter',
+                electrician: 'Electrician',
+                mechanic: 'Mechanic',
+                painter: 'Painter',
+                tiler: 'Tiler',
+                welder: 'Welder',
+                'carpenter-aluminum': 'Aluminum Carpenter',
+                glazier: 'Glazier',
+                other: 'Other',
+                customCraftNameLabel: 'Craft Name',
+                customCraftDescLabel: 'Craft Description',
+                workImagesLabel: 'Previous Work Photos',
+                findCraftsmanTitle: 'Find a Craftsman',
+                findCraftsmanDesc: 'Find the best professionals in your area with ease.',
+                searchPlaceholder: 'Search for plumber, carpenter, electrician...',
+                getLocationBtn: 'Show Nearest to Me',
+                cameraPermissionBtn: 'Camera Permission',
+                micPermissionBtn: 'Microphone Permission',
+                topRatedTitle: 'Top Rated Craftsmen',
+                noResultsMessage: 'No results found.',
+                callNowBtn: 'Call Now',
+                sendRequestBtn: 'Send a Service Request',
+                workImagesTitle: 'Previous Work:',
+                reviewsLabel: 'reviews',
+                dashboardTitle: 'Craftsman Dashboard',
+                dashboardDesc: 'New requests are waiting for your approval.',
+                newRequestNotificationTitle: 'New Request!',
+                newRequestNotificationBody: 'You have a new service request.',
+                requestDetailsTitle: 'Request Details',
+                requestFrom: 'Request from:',
+                requestedService: 'Requested Service:',
+                requestDescription: 'Request Description:',
+                acceptBtn: 'Accept',
+                declineBtn: 'Decline',
+                requestSentSuccess: 'Your request has been sent successfully!',
+                requestAccepted: 'The request has been accepted by the craftsman.',
+                requestDeclined: 'The request has been declined by the craftsman.',
+                myRequestsTitle: 'My Requests', // New
+                myRequestsDesc: 'Track the status of your service requests.', // New
+                requestStatusPending: 'Pending', // New
+                requestStatusAccepted: 'Accepted', // New
+                requestStatusInProgress: 'In Progress', // New
+                requestStatusCompleted: 'Completed', // New
+                chatBtn: 'Chat', // New
+                chatTitle: 'Chat with', // New
+                writeMessagePlaceholder: 'Write your message...', // New
+                trackBtn: 'Track', // New
+                trackCraftsmanTitle: 'Track Craftsman', // New
+                craftsmanEnRoute: 'Craftsman is on the way.', // New
+                paymentBtn: 'Pay Now', // New
+                paymentTitle: 'Payment', // New
+                serviceCost: 'Service Cost:', // New
+                currency: 'EGP', // New
+                paymentDesc: 'Choose your preferred payment method.', // New
+                payWithCard: 'Pay with Card', // New
+                payWithWallet: 'Pay with E-wallet', // New
+                rateCraftsmanTitle: 'Rate Craftsman', // New
+                ratePrompt: 'How would you rate the service?', // New
+                reviewPlaceholder: 'Write your review here...', // New
+                submitReviewBtn: 'Submit Review', // New
+                startWorkBtn: 'Start Work', // New
+                completeWorkBtn: 'Complete Work', // New
+                rateAndPayBtn: 'Rate & Pay', // New
+            }
+        };
+
+        let currentLang = 'ar';
+        let isDarkMode = false;
+        let selectedRequest = null;
+        let mapInterval = null;
+
+        // --- Get DOM elements ---
+        const htmlElement = document.querySelector('html');
+        const bodyElement = document.querySelector('body');
+        const langToggleBtn = document.getElementById('lang-toggle-btn');
+        const themeToggleBtn = document.getElementById('theme-toggle-btn');
+        const authNav = document.getElementById('auth-nav');
+        const loginPage = document.getElementById('login-page');
+        const signupTypePage = document.getElementById('signup-type-page');
+        const clientSignupPage = document.getElementById('client-signup-page');
+        const craftsmanSignupPage = document.getElementById('craftsman-signup-page');
+        const homePage = document.getElementById('home-page');
+        const craftsmanDashboardPage = document.getElementById('craftsman-dashboard-page');
+        const clientRequestsPage = document.getElementById('client-requests-page');
+        const searchInput = document.getElementById('search-input');
+        const craftsmenList = document.getElementById('craftsmen-list');
+        const noResultsMessage = document.getElementById('no-results-message');
+        const getLocationBtn = document.getElementById('get-location-btn');
+        const cameraPermissionBtn = document.getElementById('camera-permission-btn');
+        const micPermissionBtn = document.getElementById('mic-permission-btn');
+        const otherCraftFields = document.getElementById('other-craft-fields');
+
+        const sendRequestModal = document.getElementById('send-request-modal');
+        const closeRequestModalBtn = document.getElementById('close-request-modal-btn');
+        const submitRequestBtn = document.getElementById('submit-request-btn');
+        
+        const requestsList = document.getElementById('requests-list');
+        const myRequestsList = document.getElementById('my-requests-list');
+        const requestDetailsModal = document.getElementById('request-details-modal');
+        const closeRequestDetailsBtn = document.getElementById('close-request-details-btn');
+        const requestDetailsContent = document.getElementById('request-details-content');
+
+        const chatModal = document.getElementById('chat-modal');
+        const closeChatModalBtn = document.getElementById('close-chat-modal-btn');
+        const chatPartnerName = document.getElementById('chat-partner-name');
+        const chatHistoryDiv = document.getElementById('chat-history');
+        const chatInput = document.getElementById('chat-input');
+        const sendMessageBtn = document.getElementById('send-message-btn');
+        
+        const mapModal = document.getElementById('map-modal');
+        const closeMapModalBtn = document.getElementById('close-map-modal-btn');
+        const craftsmanMarker = document.getElementById('craftsman-marker');
+        
+        const paymentModal = document.getElementById('payment-modal');
+        const closePaymentModalBtn = document.getElementById('close-payment-modal-btn');
+        const paymentAmountSpan = document.getElementById('payment-amount');
+
+        const ratingModal = document.getElementById('rating-modal');
+        const closeRatingModalBtn = document.getElementById('close-rating-modal-btn');
+        const ratingStarsDiv = document.getElementById('rating-stars');
+        const reviewCommentInput = document.getElementById('review-comment');
+        const submitReviewBtn = document.getElementById('submit-review-btn');
+        
+        const newRequestNotification = document.getElementById('new-request-notification');
+
+        // --- Language and Theme functions ---
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.querySelectorAll('[data-lang-key]').forEach(element => {
+                const key = element.getAttribute('data-lang-key');
+                if (element.tagName === 'INPUT' && element.hasAttribute('placeholder')) {
+                    element.placeholder = translations[lang][key] || element.placeholder;
+                } else {
+                    element.textContent = translations[lang][key] || element.textContent;
+                }
+            });
+            bodyElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+            htmlElement.lang = lang;
+            langToggleBtn.textContent = (lang === 'ar') ? 'EN' : 'AR';
+
+            renderCraftsmen(craftsmenData);
+            if (loggedInUser && loggedInUser.type === 'craftsman') {
+                renderCraftsmanDashboard();
+            } else if (loggedInUser && loggedInUser.type === 'client') {
+                renderClientRequests();
+            }
+        }
+
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            if (isDarkMode) {
+                htmlElement.classList.add('dark');
+                themeToggleBtn.innerHTML = '<i class="fas fa-sun"></i>';
+            } else {
+                htmlElement.classList.remove('dark');
+                themeToggleBtn.innerHTML = '<i class="fas fa-moon"></i>';
+            }
+        }
+
+        langToggleBtn.addEventListener('click', () => {
+            const newLang = (currentLang === 'ar') ? 'en' : 'ar';
+            setLanguage(newLang);
+        });
+
+        themeToggleBtn.addEventListener('click', toggleTheme);
+
+        // --- Page Navigation Functions ---
+        function navigateTo(pageToShow) {
+            const pages = [loginPage, signupTypePage, clientSignupPage, craftsmanSignupPage, homePage, craftsmanDashboardPage, clientRequestsPage];
+            pages.forEach(page => page.classList.add('hidden'));
+            pageToShow.classList.remove('hidden');
+            sendRequestModal.classList.remove('active');
+            requestDetailsModal.classList.remove('active');
+            chatModal.classList.remove('active');
+            mapModal.classList.remove('active');
+            paymentModal.classList.remove('active');
+            ratingModal.classList.remove('active');
+            if (mapInterval) {
+                clearInterval(mapInterval);
+            }
+        }
+
+        function showLoggedInPage() {
+            if (loggedInUser.type === 'client') {
+                navigateTo(homePage);
+                authNav.innerHTML = `<button id="show-client-requests-btn" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-5 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg ml-2" data-lang-key="myRequestsTitle">${translations[currentLang].myRequestsTitle}</button>
+                                     <button id="logout-btn" class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-5 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg" data-lang-key="logoutBtn">
+                                        ${translations[currentLang].logoutBtn}
+                                     </button>`;
+                document.getElementById('show-client-requests-btn').addEventListener('click', () => {
+                    navigateTo(clientRequestsPage);
+                    renderClientRequests();
+                });
+            } else if (loggedInUser.type === 'craftsman') {
+                navigateTo(craftsmanDashboardPage);
+                authNav.innerHTML = `<button id="logout-btn" class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-5 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg" data-lang-key="logoutBtn">
+                                        ${translations[currentLang].logoutBtn}
+                                     </button>`;
+                renderCraftsmanDashboard();
+                if (requestNotificationInterval) {
+                    clearInterval(requestNotificationInterval);
+                }
+                // Simulate new requests coming in periodically
+                requestNotificationInterval = setInterval(() => {
+                    const newRequest = {
+                        id: 'req-' + ++requestIdCounter,
+                        clientName: `عميل ${requestIdCounter}`,
+                        craftsmanId: loggedInUser.id,
+                        service: ['إصلاح تسرب', 'تركيب أثاث', 'صيانة كهرباء', 'مشكلة بالسيارة'][Math.floor(Math.random() * 4)],
+                        description: `وصف تفصيلي للمشكلة رقم ${requestIdCounter}`,
+                        status: 'pending',
+                        date: new Date().toLocaleString(),
+                        chatHistory: [],
+                        cost: Math.floor(Math.random() * (500 - 100 + 1)) + 100
+                    };
+                    incomingRequests.unshift(newRequest);
+                    clientRequests.push({...newRequest, clientName: 'أنا'});
+                    renderCraftsmanDashboard();
+                    showNotification();
+                }, 30000); // Send a new request every 30 seconds
+            }
+
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                loggedInUser = null;
+                if (requestNotificationInterval) {
+                    clearInterval(requestNotificationInterval);
+                }
+                navigateTo(loginPage);
+                authNav.innerHTML = `<button id="show-login-btn" class="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-5 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg ml-2" data-lang-key="loginBtn">
+                                        ${translations[currentLang].loginBtn}
+                                     </button>
+                                     <button id="show-signup-btn" class="bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-white font-semibold py-2 px-5 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg" data-lang-key="signupBtn">
+                                        ${translations[currentLang].signupBtn}
+                                     </button>`;
+                document.getElementById('show-login-btn').addEventListener('click', () => navigateTo(loginPage));
+                document.getElementById('show-signup-btn').addEventListener('click', () => navigateTo(signupTypePage));
+                setLanguage(currentLang);
+            });
+            renderCraftsmen(craftsmenData);
+        }
+
+        // --- Event Listeners for Navigation and Forms ---
+        document.getElementById('show-login-btn').addEventListener('click', () => navigateTo(loginPage));
+        document.getElementById('show-signup-btn').addEventListener('click', () => navigateTo(signupTypePage));
+        document.getElementById('link-to-signup').addEventListener('click', () => navigateTo(signupTypePage));
+        document.getElementById('link-to-login-from-signup-type').addEventListener('click', () => navigateTo(loginPage));
+        document.getElementById('signup-as-client-btn').addEventListener('click', () => {
+            loggedInUser = null; // Temporarily reset to allow signup logic
+            navigateTo(clientSignupPage);
+        });
+        document.getElementById('signup-as-craftsman-btn').addEventListener('click', () => {
+            loggedInUser = null; // Temporarily reset to allow signup logic
+            navigateTo(craftsmanSignupPage);
+        });
+        document.getElementById('back-to-signup-type').addEventListener('click', () => navigateTo(signupTypePage));
+        document.getElementById('back-to-signup-type-from-craftsman').addEventListener('click', () => navigateTo(signupTypePage));
+        
+        // Simulating login
+        document.getElementById('login-form-btn').addEventListener('click', () => {
+            const email = document.getElementById('login-email').value;
+            if (email === clientUser.email) {
+                loggedInUser = clientUser;
+            } else if (email === craftsmanUser.email) {
+                loggedInUser = craftsmanUser;
+            }
+            showLoggedInPage();
+        });
+
+        document.getElementById('client-signup-form-btn').addEventListener('click', () => {
+            loggedInUser = clientUser;
+            showLoggedInPage();
+        });
+        document.getElementById('craftsman-signup-form-btn').addEventListener('click', () => {
+            loggedInUser = craftsmanUser;
+            showLoggedInPage();
+        });
+        
+        // --- Craftsman Signup specific logic for "Other" craft ---
+        document.querySelectorAll('input[name="crafts"]').forEach(radio => {
+            radio.addEventListener('change', (event) => {
+                if (event.target.value === 'other') {
+                    otherCraftFields.classList.remove('hidden');
+                } else {
+                    otherCraftFields.classList.add('hidden');
+                }
+            });
+        });
+
+        // --- Home Page functions (Client View) ---
+        function getCraftName(craft, customName) {
+            if (craft === 'other' && customName) {
+                return customName;
+            }
+            return translations[currentLang][craft] || craft;
+        }
+
+        function renderStars(rating) {
+            const fullStars = Math.floor(rating);
+            const halfStar = rating % 1 !== 0;
+            const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
+            let starsHtml = '';
+            for (let i = 0; i < fullStars; i++) {
+                starsHtml += `<i class="fas fa-star star-icon"></i>`;
+            }
+            if (halfStar) {
+                starsHtml += `<i class="fas fa-star-half-alt star-icon"></i>`;
+            }
+            for (let i = 0; i < emptyStars; i++) {
+                starsHtml += `<i class="far fa-star star-icon opacity-50"></i>`;
+            }
+            return starsHtml;
+        }
+
+        function renderCraftsmen(craftsmen) {
+            const sortedCraftsmen = [...craftsmen].sort((a, b) => b.rating - a.rating);
+            craftsmenList.innerHTML = '';
+            
+            if (sortedCraftsmen.length === 0) {
+                noResultsMessage.classList.remove('hidden');
+                return;
+            }
+            noResultsMessage.classList.add('hidden');
+
+            sortedCraftsmen.forEach(craftsman => {
+                const card = document.createElement('div');
+                card.className = 'card bg-white dark:bg-gray-700 p-6 rounded-2xl shadow-lg flex flex-col justify-between';
+                const craftName = getCraftName(craftsman.craft, craftsman.custom_name);
+                const craftDescription = craftsman.craft === 'other' ? craftsman.custom_description : craftsman.description;
+
+                card.innerHTML = `
+                    <div class="flex items-start space-x-4 space-x-reverse mb-4">
+                        <img src="${craftsman.imageUrl}" onerror="this.onerror=null; this.src='https://placehold.co/200x200/F97316/ffffff?text=${craftName}'" alt="${craftsman.name} photo" class="w-20 h-20 rounded-full object-cover shadow-md border-2 border-orange-400">
+                        <div class="flex-grow">
+                            <h3 class="text-2xl font-bold text-gray-800 dark:text-gray-100">${craftsman.name}</h3>
+                            <p class="text-orange-600 font-semibold text-lg">${craftName}</p>
+                            <div class="flex items-center mt-1 text-sm text-gray-500 dark:text-gray-400">
+                                ${renderStars(craftsman.rating)}
+                                <span class="mx-2">(${craftsman.reviews.length} ${translations[currentLang].reviewsLabel})</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300 mb-4 text-sm">${craftDescription}</p>
+                    
+                    ${craftsman.workImages.length > 0 ? `
+                    <div class="mb-4">
+                        <h4 class="text-gray-700 dark:text-gray-200 font-semibold mb-2">${translations[currentLang].workImagesTitle}</h4>
+                        <div class="flex overflow-x-auto gap-2 pb-2 -mx-2 px-2">
+                            ${craftsman.workImages.map(img => `
+                                <img src="${img}" alt="work photo" class="w-24 h-24 object-cover rounded-lg shadow-md flex-shrink-0">
+                            `).join('')}
+                        </div>
+                    </div>
+                    ` : ''}
+
+                    <div class="flex gap-4 mt-auto">
+                        <a href="tel:${craftsman.phone}" class="btn-call flex-grow block text-center bg-green-500 text-white font-bold py-3 px-6 rounded-xl shadow-md" data-lang-key="callNowBtn">
+                            <i class="fas fa-phone-alt ml-2"></i>${translations[currentLang].callNowBtn}
+                        </a>
+                        <button class="btn-chat flex-grow bg-orange-500 text-white font-bold py-3 px-6 rounded-xl shadow-md" data-craftsman-id="${craftsman.id}" data-lang-key="sendRequestBtn">
+                            <i class="fas fa-paper-plane ml-2"></i>${translations[currentLang].sendRequestBtn}
+                        </button>
+                    </div>
+                `;
+                craftsmenList.appendChild(card);
+            });
+
+            document.querySelectorAll('.btn-chat').forEach(button => {
+                button.addEventListener('click', (event) => {
+                    const craftsmanId = event.target.dataset.craftsmanId;
+                    selectedRequest = { craftsmanId: craftsmanId }; // Store a temporary request object
+                    sendRequestModal.classList.add('active');
+                });
+            });
+        }
+
+        searchInput.addEventListener('input', (event) => {
+            const searchTerm = event.target.value.toLowerCase().trim();
+            const filteredData = craftsmenData.filter(craftsman => 
+                craftsman.name.toLowerCase().includes(searchTerm) ||
+                (craftsman.description && craftsman.description.toLowerCase().includes(searchTerm)) ||
+                (craftsman.custom_name && craftsman.custom_name.toLowerCase().includes(searchTerm)) ||
+                (translations.en[craftsman.craft] && translations.en[craftsman.craft].toLowerCase().includes(searchTerm))
+            );
+            renderCraftsmen(filteredData);
+        });
+
+        // --- Permission functions ---
+        getLocationBtn.addEventListener('click', () => {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    // Use a custom modal instead of alert
+                    showCustomMessage(currentLang === 'ar' ? 'تم منح إذن الموقع بنجاح!' : 'Location permission granted successfully!');
+                }, error => {
+                    console.error('Error getting location:', error);
+                    showCustomMessage(currentLang === 'ar' ? 'تعذر تحديد موقعك. يرجى التأكد من تفعيل خدمات الموقع.' : 'Could not determine your location. Please make sure location services are enabled.');
+                });
+            } else {
+                showCustomMessage(currentLang === 'ar' ? 'متصفحك لا يدعم خدمات الموقع.' : 'Your browser does not support location services.');
+            }
+        });
+
+        cameraPermissionBtn.addEventListener('click', () => {
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ video: true })
+                    .then(stream => {
+                        showCustomMessage(currentLang === 'ar' ? 'تم منح إذن الكاميرا بنجاح!' : 'Camera permission granted successfully!');
+                        stream.getTracks().forEach(track => track.stop());
+                    })
+                    .catch(error => {
+                        console.error('Error accessing camera:', error);
+                        showCustomMessage(currentLang === 'ar' ? 'تعذر الوصول إلى الكاميرا. يرجى منح الإذن.' : 'Could not access the camera. Please grant permission.');
+                    });
+            } else {
+                showCustomMessage(currentLang === 'ar' ? 'متصفحك لا يدعم الوصول إلى الكاميرا.' : 'Your browser does not support camera access.');
+            }
+        });
+
+        micPermissionBtn.addEventListener('click', () => {
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ audio: true })
+                    .then(stream => {
+                        showCustomMessage(currentLang === 'ar' ? 'تم منح إذن الميكروفون بنجاح!' : 'Microphone permission granted successfully!');
+                        stream.getTracks().forEach(track => track.stop());
+                    })
+                    .catch(error => {
+                        console.error('Error accessing microphone:', error);
+                        showCustomMessage(currentLang === 'ar' ? 'تعذر الوصول إلى الميكروفون. يرجى منح الإذن.' : 'Could not access the microphone. Please grant permission.');
+                    });
+            } else {
+                showCustomMessage(currentLang === 'ar' ? 'متصفحك لا يدعم الوصول إلى الميكروفون.' : 'Your browser does not support microphone access.');
+            }
+        });
+        
+        // --- Client Request Modals (New) ---
+        closeRequestModalBtn.addEventListener('click', () => {
+            sendRequestModal.classList.remove('active');
+        });
+
+        submitRequestBtn.addEventListener('click', () => {
+            const clientName = document.getElementById('request-name').value;
+            const service = document.getElementById('request-service').value;
+            const description = document.getElementById('request-description').value;
+            const craftsmanId = selectedRequest.craftsmanId;
+
+            if (clientName && service && description) {
+                showCustomMessage(translations[currentLang].requestSentSuccess);
+                sendRequestModal.classList.remove('active');
+                
+                const newRequest = {
+                    id: 'req-' + ++requestIdCounter,
+                    clientName,
+                    craftsmanId,
+                    service,
+                    description,
+                    status: 'pending',
+                    date: new Date().toLocaleString(),
+                    chatHistory: [],
+                    cost: Math.floor(Math.random() * (500 - 100 + 1)) + 100 // Simulate a random cost
+                };
+                incomingRequests.unshift(newRequest);
+                clientRequests.unshift({...newRequest, clientName: loggedInUser.name});
+
+                if (loggedInUser && loggedInUser.type === 'craftsman') {
+                    renderCraftsmanDashboard();
+                    showNotification();
+                }
+            } else {
+                showCustomMessage(currentLang === 'ar' ? 'يرجى ملء جميع الحقول.' : 'Please fill out all fields.');
+            }
+        });
+        
+        // --- Craftsman Dashboard functions (New) ---
+        function getStatusColor(status) {
+            switch (status) {
+                case 'pending': return 'text-orange-500';
+                case 'accepted': return 'text-blue-500';
+                case 'in-progress': return 'text-yellow-500';
+                case 'completed': return 'text-green-500';
+                default: return 'text-gray-500';
+            }
+        }
+
+        function renderCraftsmanDashboard() {
+            requestsList.innerHTML = '';
+            if (incomingRequests.length === 0) {
+                requestsList.innerHTML = `<p class="text-center text-xl text-gray-500 dark:text-gray-400 mt-8" data-lang-key="noRequestsMessage">${currentLang === 'ar' ? 'لا توجد طلبات جديدة حاليًا.' : 'No new requests at the moment.'}</p>`;
+                return;
+            }
+
+            incomingRequests.forEach(request => {
+                const requestCard = document.createElement('div');
+                requestCard.className = 'bg-white dark:bg-gray-700 p-6 rounded-2xl shadow-lg flex flex-col md:flex-row justify-between items-center';
+                const statusText = translations[currentLang][`requestStatus${request.status.charAt(0).toUpperCase() + request.status.slice(1).replace('-', '')}`];
+                const statusColor = getStatusColor(request.status);
+                
+                let actionButtons = '';
+                if (request.status === 'pending') {
+                    actionButtons = `<button class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-full transition-all duration-300" data-request-id="${request.id}" data-action="details">${currentLang === 'ar' ? 'عرض التفاصيل' : 'View Details'}</button>`;
+                } else if (request.status === 'accepted') {
+                    actionButtons = `<div class="flex gap-2">
+                        <button class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-full transition-all duration-300" data-request-id="${request.id}" data-action="chat">${translations[currentLang].chatBtn}</button>
+                        <button class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded-full transition-all duration-300" data-request-id="${request.id}" data-action="start-work">${translations[currentLang].startWorkBtn}</button>
+                    </div>`;
+                } else if (request.status === 'in-progress') {
+                    actionButtons = `<div class="flex gap-2">
+                        <button class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-full transition-all duration-300" data-request-id="${request.id}" data-action="chat">${translations[currentLang].chatBtn}</button>
+                        <button class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-full transition-all duration-300" data-request-id="${request.id}" data-action="complete-work">${translations[currentLang].completeWorkBtn}</button>
+                    </div>`;
+                } else if (request.status === 'completed') {
+                    actionButtons = `<button class="bg-gray-500 text-white font-bold py-2 px-4 rounded-full cursor-not-allowed">${translations[currentLang].requestStatusCompleted}</button>`;
+                }
+
+                requestCard.innerHTML = `
+                    <div class="flex-grow mb-4 md:mb-0">
+                        <h4 class="text-xl font-bold text-gray-800 dark:text-gray-100">${request.clientName}</h4>
+                        <p class="text-orange-600 font-semibold">${request.service}</p>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm">${request.date}</p>
+                        <p class="mt-2 text-md font-bold ${statusColor}">${translations[currentLang].requestStatusPending}: ${statusText}</p>
+                    </div>
+                    <div class="flex-shrink-0">
+                        ${actionButtons}
+                    </div>
+                `;
+                requestsList.appendChild(requestCard);
+            });
+
+            document.querySelectorAll('#requests-list button').forEach(button => {
+                button.addEventListener('click', (event) => {
+                    const requestId = event.target.dataset.requestId;
+                    const action = event.target.dataset.action;
+                    const request = incomingRequests.find(r => r.id === requestId);
+                    selectedRequest = request;
+                    
+                    if (request) {
+                        if (action === 'details') showRequestDetails(request);
+                        else if (action === 'chat') showChatModal(request);
+                        else if (action === 'start-work') {
+                            request.status = 'in-progress';
+                            clientRequests.find(r => r.id === requestId).status = 'in-progress';
+                            renderCraftsmanDashboard();
+                            renderClientRequests();
+                            showCustomMessage(currentLang === 'ar' ? 'تم تحديث حالة الطلب إلى "قيد التنفيذ".' : 'Request status updated to "In Progress".');
+                        } else if (action === 'complete-work') {
+                            request.status = 'completed';
+                            clientRequests.find(r => r.id === requestId).status = 'completed';
+                            renderCraftsmanDashboard();
+                            renderClientRequests();
+                            showCustomMessage(currentLang === 'ar' ? 'تم تحديث حالة الطلب إلى "مكتمل".' : 'Request status updated to "Completed".');
+                        }
+                    }
+                });
+            });
+        }
+
+        function showRequestDetails(request) {
+            requestDetailsContent.innerHTML = `
+                <p><strong>${translations[currentLang].requestFrom}</strong> ${request.clientName}</p>
+                <p><strong>${translations[currentLang].requestedService}</strong> ${request.service}</p>
+                <p><strong>${translations[currentLang].requestDescription}</strong> ${request.description}</p>
+                <div class="flex gap-4 mt-6">
+                    <button id="accept-request-btn" class="flex-grow bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-xl transition-all duration-300 transform hover:scale-105" data-request-id="${request.id}">${translations[currentLang].acceptBtn}</button>
+                    <button id="decline-request-btn" class="flex-grow bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-xl transition-all duration-300 transform hover:scale-105" data-request-id="${request.id}">${translations[currentLang].declineBtn}</button>
+                </div>
+            `;
+            requestDetailsModal.classList.add('active');
+
+            document.getElementById('accept-request-btn').addEventListener('click', () => {
+                showCustomMessage(translations[currentLang].requestAccepted);
+                updateRequestStatus(request.id, 'accepted');
+                requestDetailsModal.classList.remove('active');
+            });
+            document.getElementById('decline-request-btn').addEventListener('click', () => {
+                showCustomMessage(translations[currentLang].requestDeclined);
+                updateRequestStatus(request.id, 'declined');
+                requestDetailsModal.classList.remove('active');
+            });
+        }
+
+        function updateRequestStatus(id, status) {
+            const request = incomingRequests.find(r => r.id === id);
+            if (request) {
+                request.status = status;
+                // Also update the client's version of the request
+                const clientReq = clientRequests.find(r => r.id === id);
+                if (clientReq) clientReq.status = status;
+            }
+            if (status === 'declined') {
+                removeRequest(id);
+            }
+            renderCraftsmanDashboard();
+            renderClientRequests();
+        }
+
+        closeRequestDetailsBtn.addEventListener('click', () => {
+            requestDetailsModal.classList.remove('active');
+        });
+
+        function removeRequest(id) {
+            const index = incomingRequests.findIndex(r => r.id === id);
+            if (index > -1) {
+                incomingRequests.splice(index, 1);
+            }
+            const clientIndex = clientRequests.findIndex(r => r.id === id);
+            if (clientIndex > -1) {
+                clientRequests.splice(clientIndex, 1);
+            }
+            renderCraftsmanDashboard();
+            renderClientRequests();
+        }
+
+        function showNotification() {
+            newRequestNotification.classList.add('show');
+            setTimeout(() => {
+                newRequestNotification.classList.remove('show');
+            }, 5000);
+        }
+
+        // --- Client Requests Page functions (New) ---
+        function renderClientRequests() {
+            myRequestsList.innerHTML = '';
+            if (clientRequests.length === 0) {
+                myRequestsList.innerHTML = `<p class="text-center text-xl text-gray-500 dark:text-gray-400 mt-8" data-lang-key="noRequestsMessage">${currentLang === 'ar' ? 'لا توجد طلبات حاليًا.' : 'No requests at the moment.'}</p>`;
+                return;
+            }
+
+            clientRequests.forEach(request => {
+                const requestCard = document.createElement('div');
+                requestCard.className = 'bg-white dark:bg-gray-700 p-6 rounded-2xl shadow-lg flex flex-col md:flex-row justify-between items-center';
+                const statusText = translations[currentLang][`requestStatus${request.status.charAt(0).toUpperCase() + request.status.slice(1).replace('-', '')}`];
+                const statusColor = getStatusColor(request.status);
+                
+                let actionButtons = '';
+                if (request.status === 'accepted') {
+                    actionButtons = `<div class="flex gap-2">
+                        <button class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-full transition-all duration-300" data-request-id="${request.id}" data-action="chat">${translations[currentLang].chatBtn}</button>
+                        <button class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-full transition-all duration-300" data-request-id="${request.id}" data-action="track">${translations[currentLang].trackBtn}</button>
+                    </div>`;
+                } else if (request.status === 'in-progress') {
+                    actionButtons = `<div class="flex gap-2">
+                        <button class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-full transition-all duration-300" data-request-id="${request.id}" data-action="chat">${translations[currentLang].chatBtn}</button>
+                        <button class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-full transition-all duration-300" data-request-id="${request.id}" data-action="track">${translations[currentLang].trackBtn}</button>
+                    </div>`;
+                } else if (request.status === 'completed') {
+                    actionButtons = `<div class="flex gap-2">
+                        <button class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded-full transition-all duration-300" data-request-id="${request.id}" data-action="rate-pay">${translations[currentLang].rateAndPayBtn}</button>
+                    </div>`;
+                }
+
+                requestCard.innerHTML = `
+                    <div class="flex-grow mb-4 md:mb-0">
+                        <h4 class="text-xl font-bold text-gray-800 dark:text-gray-100">${translations[currentLang].requestedServiceLabel}: ${request.service}</h4>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm">${request.date}</p>
+                        <p class="mt-2 text-md font-bold ${statusColor}">${translations[currentLang].requestStatusPending}: ${statusText}</p>
+                    </div>
+                    <div class="flex-shrink-0">
+                        ${actionButtons}
+                    </div>
+                `;
+                myRequestsList.appendChild(requestCard);
+            });
+
+            document.querySelectorAll('#my-requests-list button').forEach(button => {
+                button.addEventListener('click', (event) => {
+                    const requestId = event.target.dataset.requestId;
+                    const action = event.target.dataset.action;
+                    const request = clientRequests.find(r => r.id === requestId);
+                    selectedRequest = request;
+
+                    if (request) {
+                        if (action === 'chat') showChatModal(request);
+                        else if (action === 'track') showMapModal();
+                        else if (action === 'rate-pay') showPaymentModal(request);
+                    }
+                });
+            });
+        }
+
+        // --- Chat Modal functions (New) ---
+        function showChatModal(request) {
+            chatPartnerName.textContent = loggedInUser.type === 'client' ? craftsmenData.find(c => c.id === request.craftsmanId).name : request.clientName;
+            renderChatHistory(request);
+            chatModal.classList.add('active');
+        }
+
+        closeChatModalBtn.addEventListener('click', () => {
+            chatModal.classList.remove('active');
+        });
+
+        function renderChatHistory(request) {
+            chatHistoryDiv.innerHTML = '';
+            request.chatHistory.forEach(msg => {
+                const msgDiv = document.createElement('div');
+                const isMyMessage = (loggedInUser.type === 'client' && msg.sender === 'client') || (loggedInUser.type === 'craftsman' && msg.sender === 'craftsman');
+                msgDiv.className = `p-3 rounded-xl shadow-md max-w-xs ${isMyMessage ? 'bg-orange-500 text-white self-end ml-auto' : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100'}`;
+                msgDiv.textContent = msg.text;
+                chatHistoryDiv.appendChild(msgDiv);
+            });
+            chatHistoryDiv.scrollTop = chatHistoryDiv.scrollHeight;
+        }
+
+        sendMessageBtn.addEventListener('click', () => {
+            const message = chatInput.value.trim();
+            if (message && selectedRequest) {
+                const sender = loggedInUser.type;
+                selectedRequest.chatHistory.push({ sender, text: message });
+                renderChatHistory(selectedRequest);
+                chatInput.value = '';
+            }
+        });
+
+        // --- Map Modal functions (New) ---
+        function showMapModal() {
+            mapModal.classList.add('active');
+            let position = 80;
+            let direction = -1;
+            mapInterval = setInterval(() => {
+                position += direction * 5;
+                if (position <= 20) {
+                    direction = 1;
+                } else if (position >= 80) {
+                    direction = -1;
+                }
+                craftsmanMarker.style.left = `${position}%`;
+            }, 1000);
+        }
+        
+        closeMapModalBtn.addEventListener('click', () => {
+            mapModal.classList.remove('active');
+            if (mapInterval) {
+                clearInterval(mapInterval);
+            }
+        });
+
+        // --- Payment Modal functions (New) ---
+        function showPaymentModal(request) {
+            selectedRequest = request;
+            paymentAmountSpan.textContent = request.cost;
+            paymentModal.classList.add('active');
+        }
+
+        closePaymentModalBtn.addEventListener('click', () => {
+            paymentModal.classList.remove('active');
+            if (selectedRequest) {
+                showRatingModal(selectedRequest);
+            }
+        });
+
+        // --- Rating Modal functions (New) ---
+        function showRatingModal(request) {
+            selectedRequest = request;
+            let currentRating = 0;
+            ratingModal.classList.add('active');
+
+            const stars = Array.from(ratingStarsDiv.children);
+            stars.forEach(star => {
+                star.addEventListener('click', () => {
+                    const rating = parseInt(star.dataset.rating);
+                    currentRating = rating;
+                    stars.forEach(s => {
+                        const sRating = parseInt(s.dataset.rating);
+                        if (sRating <= rating) {
+                            s.classList.remove('far');
+                            s.classList.add('fas');
+                            s.style.color = '#FBBF24';
+                        } else {
+                            s.classList.remove('fas');
+                            s.classList.add('far');
+                            s.style.color = '';
+                        }
+                    });
+                });
+            });
+
+            submitReviewBtn.addEventListener('click', () => {
+                const comment = reviewCommentInput.value.trim();
+                if (currentRating > 0) {
+                    const craftsman = craftsmenData.find(c => c.id === request.craftsmanId);
+                    if (craftsman) {
+                        craftsman.reviews.push({ name: loggedInUser.name, comment, rating: currentRating });
+                        const totalRating = craftsman.reviews.reduce((acc, r) => acc + r.rating, 0);
+                        craftsman.rating = parseFloat((totalRating / craftsman.reviews.length).toFixed(1));
+                    }
+                    showCustomMessage(currentLang === 'ar' ? 'شكراً لتقييمك!' : 'Thank you for your review!');
+                    ratingModal.classList.remove('active');
+                    removeRequest(request.id); // Remove the request from the list after it's fully handled
+                } else {
+                    showCustomMessage(currentLang === 'ar' ? 'الرجاء اختيار عدد النجوم.' : 'Please select a star rating.');
+                }
+            });
+        }
+
+        closeRatingModalBtn.addEventListener('click', () => {
+            ratingModal.classList.remove('active');
+        });
+
+        // --- Custom Message Modal (instead of alert) ---
+        function showCustomMessage(message) {
+            const modalId = 'custom-message-modal';
+            let modal = document.getElementById(modalId);
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = modalId;
+                modal.className = 'modal fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4';
+                modal.innerHTML = `
+                    <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-sm p-6 text-center">
+                        <p class="text-lg text-gray-800 dark:text-gray-100 mb-4">${message}</p>
+                        <button class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-6 rounded-full">
+                            ${currentLang === 'ar' ? 'حسناً' : 'OK'}
+                        </button>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+                modal.querySelector('button').addEventListener('click', () => {
+                    modal.classList.remove('active');
+                });
+            } else {
+                modal.querySelector('p').textContent = message;
+                modal.querySelector('button').textContent = currentLang === 'ar' ? 'حسناً' : 'OK';
+            }
+            modal.classList.add('active');
+        }
+
+        // Initial setup on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            setLanguage('ar');
+            navigateTo(loginPage);
+        });
+    </script>
+</body>
+</html>
